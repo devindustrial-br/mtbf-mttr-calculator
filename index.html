@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora MTBF · MTTR · Disponibilidade — Dev Industrial</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--txt:#e6edf3;--mut:#8b949e;--acc:#f0883e}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt)}
+  main{max-width:640px;margin:0 auto;padding:32px 20px}
+  h1{font-size:26px;margin:0 0 4px} .sub{color:var(--mut);margin:0 0 24px}
+  label{display:block;margin:16px 0 6px;font-size:14px;color:var(--mut)}
+  input{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--txt);font-size:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:28px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+  .kpi b{display:block;font-size:24px;color:var(--acc)} .kpi span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+  footer{margin-top:32px;color:var(--mut);font-size:13px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🏭 Calculadora MTBF · MTTR</h1>
+  <p class="sub">Confiabilidade de manutenção em segundos — por <strong>Dev Industrial</strong>.</p>
+
+  <label for="uptime">Tempo total de operação no período (horas)</label>
+  <input id="uptime" type="number" min="0" step="any" value="720">
+  <label for="failures">Número de falhas no período</label>
+  <input id="failures" type="number" min="0" step="1" value="6">
+  <label for="repair">Tempo total de reparo (horas)</label>
+  <input id="repair" type="number" min="0" step="any" value="18">
+
+  <div class="grid">
+    <div class="kpi"><b id="mtbf">—</b><span>MTBF (h)</span></div>
+    <div class="kpi"><b id="mttr">—</b><span>MTTR (h)</span></div>
+    <div class="kpi"><b id="avail">—</b><span>Disponibilidade</span></div>
+  </div>
+
+  <footer>MTBF = tempo de operação ÷ falhas · MTTR = tempo de reparo ÷ falhas ·
+  Disponibilidade = MTBF ÷ (MTBF + MTTR). Ferramenta gratuita, dados fictícios de exemplo.</footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  function calc(){
+    const up = parseFloat($('uptime').value), f = parseFloat($('failures').value),
+          rep = parseFloat($('repair').value);
+    if(!(f > 0) || !(up >= 0) || !(rep >= 0)){
+      $('mtbf').textContent = $('mttr').textContent = $('avail').textContent = '—'; return;
+    }
+    const mtbf = up / f, mttr = rep / f, avail = mtbf / (mtbf + mttr) * 100;
+    $('mtbf').textContent = mtbf.toFixed(1);
+    $('mttr').textContent = mttr.toFixed(1);
+    $('avail').textContent = avail.toFixed(1) + '%';
+  }
+  document.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+  calc();
+</script>
+</body>
+</html>
